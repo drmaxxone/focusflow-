@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+<meta name="theme-color" content="#2C3B29"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="FocusFlow"/>
+<title>FocusFlow — ADHD Assistant</title>
+<link rel="manifest" href="manifest.json"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #F2EDE4;
+  --bg2: #EBE5DB;
+  --card: #FFFFFF;
+  --green: #5A8A6A;
+  --green-light: #EBF3EE;
+  --green-dark: #2C3B29;
+  --amber: #C49A6C;
+  --amber-light: #FDF5EA;
+  --red: #A85A5A;
+  --red-light: #FAEAEA;
+  --blue: #5A6EA8;
+  --blue-light: #EAF0FA;
+  --purple: #7A5AA8;
+  --text: #2C3B29;
+  --text2: #5A6B57;
+  --muted: #9AA897;
+  --border: #DDD7CE;
+  --shadow: rgba(44,59,41,0.10);
+  --nav-h: 64px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);font-family:'Nunito',sans-serif;color:var(--text)}
+h1,h2,h3,.serif{font-family:'Lora',serif}
+
+/* ── Layout ── */
+#app{display:flex;flex-direction:column;height:100%;max-width:430px;margin:0 auto;position:relative}
+.screen{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 8px)}
+.screen{display:none}.screen.active{display:block}
+
+/* ── Nav Bar ── */
+#nav{height:var(--nav-h);background:#fff;border-top:1px solid var(--border);display:flex;align-items:stretch;padding-bottom:var(--safe-bottom);flex-shrink:0;box-shadow:0 -2px 12px var(--shadow)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:none;cursor:pointer;padding:8px 2px;color:var(--muted);transition:color .2s}
+.nav-btn.active{color:var(--green)}
+.nav-btn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn span{font-size:10px;font-weight:700;font-family:'Nunito',sans-serif;letter-spacing:.3px}
+.nav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:var(--red);color:#fff;border-radius:10px;font-size:9px;font-weight:800;padding:1px 5px;min-width:16px;text-align:center}
+
+/* ── Common Components ── */
+.page-header{padding:20px 16px 8px;display:flex;align-items:flex-start;justify-content:space-between}
+.page-title{font-size:26px;font-weight:700;color:var(--text)}
+.page-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.section-label{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;padding:0 16px;margin:16px 0 8px}
+.card{background:var(--card);border-radius:18px;padding:16px;margin:0 16px 12px;box-shadow:0 2px 12px var(--shadow)}
+.card-title{font-size:14px;font-weight:800;color:var(--text);margin-bottom:10px}
+.btn{border:none;border-radius:14px;padding:13px 20px;font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-green{background:var(--green);color:#fff}
+.btn-ghost{background:var(--bg2);color:var(--text2)}
+.btn-red{background:var(--red-light);color:var(--red)}
+.btn:active{transform:scale(0.97)}
+.row{display:flex;align-items:center;gap:10px}
+.pill{border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800}
+.pill-green{background:var(--green-light);color:var(--green)}
+.pill-amber{background:var(--amber-light);color:var(--amber)}
+.pill-red{background:var(--red-light);color:var(--red)}
+.pill-blue{background:var(--blue-light);color:var(--blue)}
+.divider{height:1px;background:var(--border);margin:10px 0}
+input,textarea{font-family:'Nunito',sans-serif;font-size:14px;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;width:100%;outline:none;transition:border-color .2s}
+input:focus,textarea:focus{border-color:var(--green)}
+textarea{resize:none;line-height:1.6}
+select{font-family:'Nunito',sans-serif;font-size:14px;color:var(--text);background:var(--bg);border:1.5px solid var(--border);border-radius:12px;padding:12px 14px;width:100%;outline:none;appearance:none}
+
+/* ── Today Screen ── */
+#today-greeting{padding:24px 16px 0}
+.greeting-text{font-size:28px;font-weight:700;color:var(--text)}
+.greeting-date{font-size:13px;color:var(--muted);margin-top:3px}
+.tts-bar{margin:12px 16px;background:var(--green-dark);border-radius:16px;padding:14px 18px;display:flex;align-items:center;gap:12px}
+.tts-bar-text{flex:1;font-size:13px;font-weight:600;color:#B8D4BF}
+.tts-btn{background:var(--green);border:none;border-radius:11px;padding:9px 16px;color:#fff;font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 16px;margin-bottom:4px}
+.stat-card{background:var(--card);border-radius:16px;padding:14px 12px;text-align:center;box-shadow:0 2px 8px var(--shadow)}
+.stat-num{font-size:28px;font-weight:700;font-family:'Lora',serif}
+.stat-lbl{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.event-row{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.event-row:last-child{border:none;padding-bottom:0}
+.event-dot{width:4px;border-radius:2px;align-self:stretch;min-height:36px;flex-shrink:0}
+.event-title{font-size:14px;font-weight:700;color:var(--text)}
+.event-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.event-time-badge{margin-left:auto;background:var(--bg);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:800;color:var(--text2);white-space:nowrap}
+.alert-row{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);align-items:center;cursor:pointer}
+.alert-row:last-child{border:none;padding-bottom:0}
+.alert-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:18px}
+.alert-title{font-size:13px;font-weight:700;color:var(--text)}
+.alert-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ── Inbox Screen ── */
+.inbox-email{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);cursor:pointer;align-items:flex-start}
+.inbox-email:last-child{border:none}
+.email-avatar{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;flex-shrink:0}
+.email-from{font-size:13px;font-weight:800;color:var(--text)}
+.email-subject{font-size:13px;color:var(--text2);margin:2px 0}
+.email-snippet{font-size:12px;color:var(--muted);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.email-time{font-size:11px;color:var(--muted);white-space:nowrap;margin-left:auto;padding-top:2px}
+
+/* ── Email Detail Panel ── */
+#email-panel{position:fixed;inset:0;background:rgba(30,40,28,.6);z-index:100;display:none;align-items:flex-end}
+#email-panel.open{display:flex}
+#email-inner{background:var(--bg);border-radius:24px 24px 0 0;width:100%;max-height:90vh;overflow-y:auto;padding:24px 16px 40px}
+.panel-drag{width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 16px}
+.reading-bar{background:var(--green-dark);border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.reading-bar-text{flex:1;font-size:12px;color:#B8D4BF;font-weight:600}
+.ai-note{background:var(--green-light);border-left:3px solid var(--green);border-radius:0 12px 12px 0;padding:12px 14px;margin-bottom:14px}
+.ai-note-header{font-size:11px;font-weight:800;color:var(--green);letter-spacing:.8px;text-transform:uppercase;margin-bottom:5px}
+.ai-note-text{font-size:13px;color:var(--text2);line-height:1.6}
+.reminder-chip{display:inline-flex;align-items:center;gap:5px;background:#fff;border-radius:20px;padding:5px 12px;font-size:12px;font-weight:700;color:var(--green);border:1px solid var(--green-light);margin:3px 3px 0 0}
+.email-body-text{font-size:14px;color:var(--text2);line-height:1.8;background:#fff;border-radius:14px;padding:16px;margin-bottom:14px}
+.reply-area{margin-top:4px}
+.approval-warn{background:#FFF8EC;border:1px solid #E8D5B0;border-radius:12px;padding:11px 14px;display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:12px;color:#7A5A2A;font-weight:600}
+
+/* ── Confirm Send Modal ── */
+#confirm-modal{position:fixed;inset:0;background:rgba(30,40,28,.7);z-index:200;display:none;align-items:center;justify-content:center;padding:24px}
+#confirm-modal.open{display:flex}
+#confirm-inner{background:var(--bg);border-radius:22px;width:100%;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.confirm-warn{background:#FFF8EC;border:2px solid #C49A6C;border-radius:14px;padding:14px;margin-bottom:18px}
+.confirm-warn-title{font-weight:800;color:#7A5A2A;font-size:14px;margin-bottom:4px}
+.confirm-warn-text{font-size:12px;color:#9A7A4A;line-height:1.5}
+.preview-box{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden;margin-bottom:16px}
+.preview-meta{background:var(--bg2);padding:10px 14px;border-bottom:1px solid var(--border)}
+.preview-meta-text{font-size:12px;color:var(--muted)}
+.preview-body{padding:14px;font-size:14px;color:var(--text2);line-height:1.7;white-space:pre-wrap}
+
+/* ── Tasks Screen ── */
+.task-row{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border)}
+.task-row:last-child{border:none}
+.task-check{width:28px;height:28px;border-radius:9px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s}
+.task-check.done{background:var(--green);border-color:var(--green)}
+.task-check svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.task-title{flex:1;font-size:14px;font-weight:700;color:var(--text)}
+.task-title.done{text-decoration:line-through;color:var(--muted)}
+.task-meta{font-size:11px;color:var(--muted);margin-top:1px}
+.streak-badge{display:flex;align-items:center;gap:3px;background:#FFF3E0;border-radius:8px;padding:4px 9px;font-size:12px;font-weight:800;color:#E07A20}
+.add-task-form{background:var(--card);border-radius:18px;padding:16px;margin:0 16px 12px;box-shadow:0 2px 12px var(--shadow);display:none}
+.add-task-form.open{display:block}
+
+/* ── Settings Screen ── */
+.mode-card{border-radius:18px;padding:16px;border:2px solid var(--border);margin:0 16px 12px;background:var(--card);cursor:pointer;transition:border-color .2s}
+.mode-card.active-green{border-color:var(--green);background:var(--green-light)}
+.mode-card.active-blue{border-color:var(--blue);background:var(--blue-light)}
+.mode-header{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.mode-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.mode-name{font-size:16px;font-weight:800;color:var(--text)}
+.mode-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.mode-radio{margin-left:auto;width:22px;height:22px;border-radius:11px;border:2px solid var(--muted);display:flex;align-items:center;justify-content:center}
+.mode-radio.on-green{border-color:var(--green)}
+.mode-radio.on-blue{border-color:var(--blue)}
+.mode-radio-dot{width:12px;height:12px;border-radius:6px;background:var(--green)}
+.mode-feature{font-size:12px;color:var(--text2);padding:3px 0;display:flex;gap:7px;line-height:1.5}
+.mode-trade{font-size:12px;color:var(--muted);padding:3px 0;display:flex;gap:7px;line-height:1.5}
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid var(--border)}
+.setting-row:last-child{border:none}
+.setting-label{font-size:14px;font-weight:700;color:var(--text)}
+.setting-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.toggle{width:48px;height:28px;border-radius:14px;background:var(--border);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green)}
+.toggle::after{content:'';position:absolute;width:22px;height:22px;border-radius:11px;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.toggle.on::after{transform:translateX(20px)}
+.api-key-input{margin:0 16px 12px;display:none}
+.api-key-input.open{display:block}
+
+/* ── Feedback Screen ── */
+.type-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px;margin-bottom:4px}
+.type-card{background:var(--card);border-radius:16px;padding:14px;border:2px solid transparent;cursor:pointer;transition:all .2s}
+.type-card.sel-feature{border-color:var(--amber);background:var(--amber-light)}
+.type-card.sel-bug{border-color:var(--red);background:var(--red-light)}
+.type-card.sel-improve{border-color:var(--blue);background:var(--blue-light)}
+.type-card.sel-other{border-color:var(--purple);background:#F5EAFF}
+.type-emoji{font-size:24px;margin-bottom:6px}
+.type-name{font-size:13px;font-weight:800;color:var(--text)}
+.type-desc{font-size:11px;color:var(--muted);margin-top:2px;line-height:1.4}
+.history-card{background:var(--card);border-radius:16px;padding:14px;margin:0 16px 10px;box-shadow:0 2px 8px var(--shadow)}
+.history-title{font-size:14px;font-weight:800;color:var(--text);margin:8px 0 5px}
+.history-body{font-size:13px;color:var(--text2);line-height:1.6;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.history-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
+.char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:4px;padding:0 16px}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 16px);left:50%;transform:translateX(-50%) translateY(20px);background:var(--green-dark);color:#fff;border-radius:20px;padding:12px 22px;font-size:14px;font-weight:700;opacity:0;transition:all .3s;pointer-events:none;z-index:300;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── Loading spinner ── */
+.spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ── Mini calendar ── */
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-day-name{font-size:10px;font-weight:800;color:var(--muted);padding-bottom:6px}
+.cal-day{width:34px;height:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;margin:0 auto;font-size:13px;cursor:pointer;position:relative}
+.cal-day.today{background:var(--green);color:#fff;font-weight:800}
+.cal-day.has-event::after{content:'';position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:var(--amber)}
+.cal-day.today.has-event::after{background:rgba(255,255,255,.7)}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.cal-nav-btn{background:none;border:none;font-size:20px;color:var(--green);cursor:pointer;padding:4px 8px}
+.cal-month{font-size:14px;font-weight:800;color:var(--text)}
+.upcoming-slot{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border)}
+.upcoming-slot:last-child{border:none}
+.time-col{width:56px;font-size:12px;color:var(--muted);font-weight:600;padding-top:2px;flex-shrink:0;text-align:right}
+.slot-bar{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;min-height:36px}
+.slot-content{flex:1}
+.slot-title{font-size:14px;font-weight:700;color:var(--text)}
+.slot-meta{font-size:12px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════════════════════════════════════ TODAY ═══════════════ -->
+  <div class="screen active" id="screen-today">
+    <div id="today-greeting">
+      <div class="greeting-text" id="greeting-text">Good morning 👋</div>
+      <div class="greeting-date" id="greeting-date"></div>
+    </div>
+
+    <div class="tts-bar">
+      <div class="tts-bar-text" id="tts-status">Tap to hear your daily briefing read aloud</div>
+      <button class="tts-btn" id="tts-btn" onclick="toggleTTS()">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        Read My Day
+      </button>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" style="color:var(--blue)" id="stat-events">3</div><div class="stat-lbl">Events</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red)" id="stat-alerts">2</div><div class="stat-lbl">Urgent</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--amber)" id="stat-tasks">4</div><div class="stat-lbl">Tasks Left</div></div>
+    </div>
+
+    <div class="section-label">Today's Schedule</div>
+    <div class="card" id="today-events"></div>
+
+    <div class="section-label">Needs Your Attention</div>
+    <div class="card" id="today-alerts"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════ CALENDAR ═══════════════ -->
+  <div class="screen" id="screen-calendar">
+    <div class="page-header">
+      <div><div class="page-title">Calendar</div><div class="page-sub">Your upcoming schedule</div></div>
+    </div>
+    <div class="card">
+      <div class="cal-nav">
+        <button class="cal-nav-btn" onclick="calNav(-1)">‹</button>
+        <div class="cal-month" id="cal-month-label"></div>
+        <button class="cal-nav-btn" onclick="calNav(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-day-names"></div>
+      <div class="cal-grid" id="cal-days"></div>
+    </div>
+    <div class="section-label">Upcoming</div>
+    <div class="card" id="cal-upcoming"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════ INBOX ═══════════════ -->
+  <div class="screen" id="screen-inbox">
+    <div class="page-header">
+      <div><div class="page-title">Inbox</div><div class="page-sub" id="inbox-sub"></div></div>
+    </div>
+    <div class="section-label">🚨 Urgent / Appointments</div>
+    <div class="card" id="inbox-urgent"></div>
+    <div class="section-label">💬 Needs a Reply</div>
+    <div class="card" id="inbox-reply"></div>
+    <div class="section-label">🔔 Action Needed</div>
+    <div class="card" id="inbox-action"></div>
+  </div>
+
+  <!-- ════════════════════════════════════════════════ TASKS ═══════════════ -->
+  <div class="screen" id="screen-tasks">
+    <div class="page-header">
+      <div><div class="page-title">My Tasks</div><div class="page-sub">Recurring & one-time tasks</div></div>
+      <button class="btn btn-green" style="padding:9px 14px;font-size:13px" onclick="toggleAddTask()">+ Add</button>
+    </div>
+
+    <div class="add-task-form" id="add-task-form">
+      <div style="margin-bottom:10px"><input id="new-task-title" placeholder="What do you need to do?" maxlength="80"/></div>
+      <div style="margin-bottom:10px"><select id="new-task-recur">
+        <option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option>
+      </select></div>
+      <div style="margin-bottom:12px"><input id="new-task-time" placeholder="When? (e.g. 8:00 AM, After breakfast)"/></div>
+      <div class="row">
+        <button class="btn btn-green" style="flex:1" onclick="addTask()">Save Task</button>
+        <button class="btn btn-ghost" style="flex:1" onclick="toggleAddTask()">Cancel</button>
+      </div>
+    </div>
+
+    <div class="card" id="tasks-list"></div>
+
+    <div class="card" style="background:var(--green-light);border:none;box-shadow:none">
+      <div style="font-size:13px;color:var(--text2);line-height:1.7">
+        💙 <strong>Tip:</strong> The 🔥 streak shows how many days in a row you've completed a task. Small wins add up — be kind to yourself on hard days.
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ FEEDBACK ═══════════════ -->
+  <div class="screen" id="screen-feedback">
+    <div class="page-header">
+      <div><div class="page-title">Suggestion Box</div><div class="page-sub">Help make FocusFlow better for everyone</div></div>
+      <div style="font-size:30px">📬</div>
+    </div>
+
+    <div style="display:flex;gap:0;margin:0 16px 16px;background:var(--bg2);border-radius:12px;padding:3px">
+      <button id="fb-tab-submit" class="btn" style="flex:1;padding:9px;font-size:13px;border-radius:10px;background:#fff;color:var(--text)" onclick="fbTab('submit')">✏️ New</button>
+      <button id="fb-tab-history" class="btn" style="flex:1;padding:9px;font-size:13px;border-radius:10px;background:transparent;color:var(--muted)" onclick="fbTab('history')">📋 History</button>
+    </div>
+
+    <div id="fb-submit-view">
+      <div class="section-label" style="margin-top:0">What kind of feedback?</div>
+      <div class="type-grid" id="type-grid">
+        <div class="type-card sel-feature" onclick="selectType('feature',this)"><div class="type-emoji">💡</div><div class="type-name">Feature Request</div><div class="type-desc">Something new you'd love</div></div>
+        <div class="type-card" onclick="selectType('bug',this)"><div class="type-emoji">🐛</div><div class="type-name">Bug Report</div><div class="type-desc">Something isn't working</div></div>
+        <div class="type-card" onclick="selectType('improve',this)"><div class="type-emoji">✨</div><div class="type-name">Improvement</div><div class="type-desc">Make something better</div></div>
+        <div class="type-card" onclick="selectType('other',this)"><div class="type-emoji">💬</div><div class="type-name">Other</div><div class="type-desc">General thoughts</div></div>
+      </div>
+      <div class="section-label">Short title</div>
+      <div style="padding:0 16px"><input id="fb-title" placeholder="e.g. Add a home screen widget" maxlength="80"/></div>
+      <div class="char-count" id="fb-title-count">0/80</div>
+      <div class="section-label">Tell me more</div>
+      <div style="padding:0 16px"><textarea id="fb-body" rows="5" placeholder="Even a few words help. No need to write perfectly — just share what's on your mind." maxlength="1000"></textarea></div>
+      <div class="char-count" id="fb-body-count">0/1000</div>
+      <div style="padding:10px 16px">
+        <div style="background:var(--blue-light);border-left:3px solid var(--blue);border-radius:0 12px 12px 0;padding:12px 14px;font-size:13px;color:#3A4A7A;line-height:1.6;margin-bottom:14px">
+          💙 Your feedback is saved on this device. You'll be asked if you want to send it by email — nothing is automatic.
+        </div>
+        <button class="btn btn-green" style="width:100%;font-size:15px" id="fb-submit-btn" onclick="submitFeedback()">Send Feedback</button>
+      </div>
+    </div>
+
+    <div id="fb-history-view" style="display:none">
+      <div id="fb-history-list" style="padding:0"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ SETTINGS ═══════════════ -->
+  <div class="screen" id="screen-settings">
+    <div class="page-header"><div class="page-title">Settings</div></div>
+
+    <div class="section-label">AI Mode</div>
+    <div class="mode-card active-green" id="mode-private" onclick="setAIMode('private')">
+      <div class="mode-header">
+        <div class="mode-icon" style="background:var(--green-light)">🔒</div>
+        <div><div class="mode-name">Private Mode</div><div class="mode-sub">On-device AI · No internet needed</div></div>
+        <div class="mode-radio on-green" id="radio-private"><div class="mode-radio-dot"></div></div>
+      </div>
+      <div class="mode-feature"><span style="color:var(--green)">✓</span> Your email & calendar NEVER leave your phone</div>
+      <div class="mode-feature"><span style="color:var(--green)">✓</span> Works completely offline</div>
+      <div class="mode-feature"><span style="color:var(--green)">✓</span> Zero cost for AI features</div>
+      <div class="mode-trade"><span style="color:var(--amber)">~</span> Slightly less capable than cloud AI</div>
+      <div class="mode-trade"><span style="color:var(--amber)">~</span> Requires 2.2GB model download (one time)</div>
+    </div>
+    <div class="mode-card" id="mode-quality" onclick="setAIMode('quality')">
+      <div class="mode-header">
+        <div class="mode-icon" style="background:var(--blue-light)">✨</div>
+        <div><div class="mode-name">Quality Mode</div><div class="mode-sub">Claude AI · Best results</div></div>
+        <div class="mode-radio" id="radio-quality"></div>
+      </div>
+      <div class="mode-feature"><span style="color:var(--green)">✓</span> Best email summaries & reply drafts</div>
+      <div class="mode-feature"><span style="color:var(--green)">✓</span> Anthropic does NOT train on your data</div>
+      <div class="mode-feature"><span style="color:var(--green)">✓</span> Only sends content you explicitly open</div>
+      <div class="mode-trade"><span style="color:var(--amber)">~</span> Email text leaves your phone when used</div>
+      <div class="mode-trade"><span style="color:var(--amber)">~</span> Requires API key & internet</div>
+    </div>
+
+    <div class="api-key-input" id="api-key-section">
+      <div style="background:var(--card);border-radius:16px;padding:14px">
+        <div style="font-size:13px;font-weight:800;color:var(--text);margin-bottom:8px">Claude API Key</div>
+        <input type="password" id="api-key-input" placeholder="sk-ant-..." style="margin-bottom:8px"/>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Stored only on this device. Get a key at console.anthropic.com</div>
+        <button class="btn btn-green" style="width:100%" onclick="saveApiKey()">Save API Key</button>
+      </div>
+    </div>
+
+    <div class="section-label">Reminders</div>
+    <div class="card" style="padding:0 0 2px">
+      <div id="reminder-toggles"></div>
+    </div>
+
+    <div class="section-label">Privacy</div>
+    <div class="card">
+      <div style="font-size:13px;color:var(--text2);line-height:1.8">
+        ✅ Google OAuth tokens: stored in secure device storage only<br>
+        ✅ Calendar & email: fetched directly from Google to your phone<br>
+        ✅ No FocusFlow server exists — zero middlemen<br>
+        ✅ AI only runs when you explicitly tap Summarize or Draft Reply<br>
+        <span id="privacy-ai-note">✅ Private Mode: AI runs 100% on-device</span>
+      </div>
+    </div>
+
+    <div class="section-label">App Info</div>
+    <div class="card" style="padding:0 0 2px">
+      <div class="setting-row"><div><div class="setting-label">Version</div></div><div style="font-size:13px;color:var(--muted)">1.0.0</div></div>
+      <div class="setting-row" onclick="clearAllData()" style="cursor:pointer"><div><div class="setting-label" style="color:var(--red)">Clear All Data</div><div class="setting-sub">Remove tasks, feedback, and preferences</div></div></div>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════ NAV BAR ═══════════════ -->
+  <nav id="nav">
+    <button class="nav-btn active" onclick="goto('today')" id="nav-today">
+      <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" onclick="goto('calendar')" id="nav-calendar">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Calendar</span>
+    </button>
+    <button class="nav-btn" onclick="goto('inbox')" id="nav-inbox" style="position:relative">
+      <svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2,4 12,13 22,4"/></svg>
+      <span>Inbox</span>
+      <div class="nav-badge" id="inbox-badge" style="display:none">2</div>
+    </button>
+    <button class="nav-btn" onclick="goto('tasks')" id="nav-tasks">
+      <svg viewBox="0 0 24 24"><polyline points="9,11 12,14 22,4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Tasks</span>
+    </button>
+    <button class="nav-btn" onclick="goto('feedback')" id="nav-feedback">
+      <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Ideas</span>
+    </button>
+    <button class="nav-btn" onclick="goto('settings')" id="nav-settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <!-- ══════════════════════════════════════ EMAIL DETAIL PANEL ════════════ -->
+  <div id="email-panel">
+    <div id="email-inner">
+      <div class="panel-drag"></div>
+      <div id="email-panel-content"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════ CONFIRM SEND MODAL ═══════════ -->
+  <div id="confirm-modal">
+    <div id="confirm-inner">
+      <div class="confirm-warn">
+        <div class="confirm-warn-title">✋ Your approval required</div>
+        <div class="confirm-warn-text">FocusFlow will NEVER send anything without you reviewing and confirming. Please read the message below carefully before approving.</div>
+      </div>
+      <div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:14px;font-family:'Lora',serif">Review before sending</div>
+      <div class="preview-box">
+        <div class="preview-meta"><div class="preview-meta-text" id="confirm-meta"></div></div>
+        <div class="preview-body" id="confirm-body"></div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="flex:1" onclick="closeConfirm()">← Edit</button>
+        <button class="btn btn-green" style="flex:1" onclick="doSend()">✓ Yes, Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+const today = new Date();
+let aiMode = localStorage.getItem('ai_mode') || 'private';
+let speakingUtterance = null;
+let isSpeaking = false;
+let currentEmail = null;
+let pendingReply = null;
+let calYear = today.getFullYear(), calMonth = today.getMonth();
+let fbType = 'feature';
+let fbHistory = JSON.parse(localStorage.getItem('ff_feedback') || '[]');
+let tasks = JSON.parse(localStorage.getItem('ff_tasks') || 'null') || [
+  {id:1,title:'Take morning medication',recur:'Daily',time:'8:00 AM',done:false,streak:4},
+  {id:2,title:'Check in with therapist notes',recur:'Weekly',time:'After therapy',done:false,streak:2},
+  {id:3,title:'Review weekly expenses',recur:'Weekly',time:'Sunday evening',done:true,streak:3},
+  {id:4,title:'Call insurance about claim',recur:'Once',time:'This week',done:false,streak:0},
+  {id:5,title:'Drink 8 glasses of water',recur:'Daily',time:'Throughout day',done:true,streak:6},
+];
+let reminderToggles = JSON.parse(localStorage.getItem('ff_reminders') || 'null') || {
+  'Day before (24 hrs)': true,
+  'Morning of (3 hrs)': true,
+  '1 hour before': true,
+  '15 min before': true
+};
+
+const EVENTS = [
+  {id:1,title:'Therapy Session',time:'10:00 AM',dur:'50 min',color:'#5A8A6A',day:'Today',loc:'Dr. Patel\'s Office'},
+  {id:2,title:'Pick up prescription',time:'12:30 PM',dur:'15 min',color:'#C49A6C',day:'Today',loc:'CVS Pharmacy'},
+  {id:3,title:'Team standup',time:'3:00 PM',dur:'30 min',color:'#5A6EA8',day:'Today',loc:'Zoom'},
+  {id:4,title:'Dentist Appointment',time:'9:00 AM',dur:'1 hr',color:'#A85A5A',day:'Tomorrow',loc:'Downtown Dental'},
+  {id:5,title:'Pay rent',time:'All day',dur:'',color:'#7A5AA8',day:'Tomorrow',loc:''},
+];
+
+const EMAILS = [
+  {id:1,from:'Downtown Dental',emoji:'🦷',subject:'Appointment Reminder – Tomorrow 9:00 AM',snippet:'This is a reminder that you have a dental cleaning scheduled for tomorrow at 9:00 AM. Please arrive 10 minutes early...',body:'Dear Patient,\n\nThis is a friendly reminder that you have a dental cleaning scheduled for tomorrow, Thursday March 5th at 9:00 AM with Dr. Kim at Downtown Dental.\n\nPlease arrive 10 minutes early to complete any updated paperwork. If you need to reschedule, please call us at 410-555-0192 at least 24 hours in advance.\n\nWe look forward to seeing you!',time:'8:42 AM',cat:'urgent',actionNote:'Appointment tomorrow — reminders suggested',reminders:['Day before (set ✓)','Morning of (set ✓)','1 hour before (set ✓)'],replied:false,color:'#A85A5A'},
+  {id:2,from:'Mom',emoji:'💌',subject:'Sunday dinner?',snippet:'Hey honey, are you coming for dinner on Sunday? Let me know so I can plan the food. Love you!',body:'Hey honey,\n\nAre you coming for dinner on Sunday? Let me know so I can plan the food.\n\nLove you!',time:'Yesterday',cat:'reply',actionNote:'Needs a reply',reminders:[],replied:false,color:'#C49A6C'},
+  {id:3,from:'CVS Pharmacy',emoji:'💊',subject:'Your prescription is ready for pickup',snippet:'Your prescription for Adderall XR 20mg is ready for pickup. Pick up by March 7th to avoid return to stock...',body:'Your prescription for Adderall XR 20mg is ready for pickup at your local CVS.\n\nLocation: 1234 Reisterstown Rd, Pikesville MD\nExpires: March 7th\nHours: Mon–Fri 8am–9pm, Sat–Sun 9am–6pm\n\nWalk-ins welcome. No wait time currently.',time:'Yesterday',cat:'urgent',actionNote:'Pick up by March 7th',reminders:['Today at 12:30 PM (set ✓)'],replied:false,color:'#5A8A6A'},
+  {id:4,from:'Netflix',emoji:'🎬',subject:'Your payment failed',snippet:'We had trouble processing your payment. Please update your billing info to keep your subscription.',body:'We had trouble processing your monthly payment of $15.99.\n\nPlease log in and update your payment method to continue enjoying Netflix. Your account will be paused if not updated within 7 days.',time:'2 days ago',cat:'action',actionNote:'Update payment info',reminders:[],replied:false,color:'#5A6EA8'},
+];
+
+// ════════════════════════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════════════════════════
+function goto(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-' + screen).classList.add('active');
+  document.getElementById('nav-' + screen).classList.add('active');
+  if (screen === 'calendar') renderCalendar();
+  if (screen === 'settings') renderSettings();
+  if (screen === 'feedback') renderFeedbackHistory();
+}
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  const h = today.getHours();
+  const greet = h < 12 ? 'Good morning 👋' : h < 17 ? 'Good afternoon 👋' : 'Good evening 👋';
+  document.getElementById('greeting-text').textContent = greet;
+  document.getElementById('greeting-date').textContent = today.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+
+  renderTodayEvents();
+  renderTodayAlerts();
+  renderInbox();
+  renderTasks();
+  renderCalendar();
+  updateStats();
+
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  // Watch speech
+  if (window.speechSynthesis) window.speechSynthesis.getVoices();
+
+  // Char counts for feedback
+  document.getElementById('fb-title').addEventListener('input', e => {
+    document.getElementById('fb-title-count').textContent = e.target.value.length + '/80';
+  });
+  document.getElementById('fb-body').addEventListener('input', e => {
+    document.getElementById('fb-body-count').textContent = e.target.value.length + '/1000';
+  });
+});
+
+// ════════════════════════════════════════════════════════════
+// TTS
+// ════════════════════════════════════════════════════════════
+function toggleTTS() {
+  if (isSpeaking) { stopTTS(); return; }
+  const left = tasks.filter(t => !t.done).length;
+  const urgent = EMAILS.filter(e => e.cat === 'urgent').length;
+  const text = `${document.getElementById('greeting-text').textContent.replace('👋','')}. Here's your daily briefing. You have ${EVENTS.filter(e=>e.day==='Today').length} events today. ${EVENTS.filter(e=>e.day==='Today').map(e=>e.title+' at '+e.time).join('. ')}. You have ${urgent} urgent emails and ${left} tasks left for today. Have a great day!`;
+  speakText(text);
+}
+function speakText(text) {
+  if (!window.speechSynthesis) { showToast('Text-to-speech not supported on this browser'); return; }
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.92; u.pitch = 1.0;
+  const voices = window.speechSynthesis.getVoices();
+  const pick = voices.find(v => /samantha|karen|google us english/i.test(v.name));
+  if (pick) u.voice = pick;
+  u.onstart = () => {
+    isSpeaking = true;
+    document.getElementById('tts-btn').innerHTML = '<div class="spinner"></div> Stop';
+    document.getElementById('tts-status').textContent = 'Reading aloud...';
+  };
+  u.onend = u.onerror = () => {
+    isSpeaking = false;
+    document.getElementById('tts-btn').innerHTML = '<svg viewBox="0 0 24 24" style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><polygon points="11,5 6,9 2,9 2,15 6,15 11,19"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg> Read My Day';
+    document.getElementById('tts-status').textContent = 'Tap to hear your daily briefing read aloud';
+  };
+  speakingUtterance = u;
+  window.speechSynthesis.speak(u);
+}
+function stopTTS() { window.speechSynthesis?.cancel(); }
+
+// ════════════════════════════════════════════════════════════
+// TODAY
+// ════════════════════════════════════════════════════════════
+function renderTodayEvents() {
+  const el = document.getElementById('today-events');
+  el.innerHTML = EVENTS.filter(e=>e.day==='Today').map(e => `
+    <div class="event-row">
+      <div class="event-dot" style="background:${e.color}"></div>
+      <div style="flex:1">
+        <div class="event-title">${e.title}</div>
+        <div class="event-meta">${[e.time,e.dur,e.loc].filter(Boolean).join(' · ')}</div>
+      </div>
+      <div class="event-time-badge">${e.time}</div>
+    </div>`).join('');
+}
+function renderTodayAlerts() {
+  const urgent = EMAILS.filter(e => e.cat==='urgent'||e.cat==='reply');
+  const el = document.getElementById('today-alerts');
+  el.innerHTML = urgent.map(e => `
+    <div class="alert-row" onclick="openEmail(${e.id})">
+      <div class="alert-icon" style="background:${e.color}20">${e.emoji}</div>
+      <div style="flex:1">
+        <div class="alert-title">${e.subject}</div>
+        <div class="alert-sub">From ${e.from} · ${e.actionNote}</div>
+      </div>
+      <span class="pill ${e.cat==='urgent'?'pill-red':'pill-amber'}">${e.cat==='urgent'?'urgent':'reply'}</span>
+    </div>`).join('');
+}
+function updateStats() {
+  document.getElementById('stat-events').textContent = EVENTS.filter(e=>e.day==='Today').length;
+  document.getElementById('stat-alerts').textContent = EMAILS.filter(e=>e.cat==='urgent').length;
+  document.getElementById('stat-tasks').textContent = tasks.filter(t=>!t.done).length;
+  const urgentCount = EMAILS.filter(e=>e.cat==='urgent'||e.cat==='reply').length;
+  const badge = document.getElementById('inbox-badge');
+  if (urgentCount > 0) { badge.textContent = urgentCount; badge.style.display = 'block'; }
+  else badge.style.display = 'none';
+  document.getElementById('inbox-sub').textContent = `${EMAILS.length} emails · AI flagged ${urgentCount} for you`;
+}
+
+// ════════════════════════════════════════════════════════════
+// INBOX
+// ════════════════════════════════════════════════════════════
+function renderInbox() {
+  renderEmailList('inbox-urgent', EMAILS.filter(e=>e.cat==='urgent'));
+  renderEmailList('inbox-reply',  EMAILS.filter(e=>e.cat==='reply'));
+  renderEmailList('inbox-action', EMAILS.filter(e=>e.cat==='action'));
+}
+function renderEmailList(id, emails) {
+  const el = document.getElementById(id);
+  if (!emails.length) { el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:4px 0;text-align:center">Nothing here 🎉</div>'; return; }
+  el.innerHTML = emails.map(e => `
+    <div class="inbox-email" onclick="openEmail(${e.id})">
+      <div class="email-avatar" style="background:${e.color}20;color:${e.color}">${e.emoji}</div>
+      <div style="flex:1;min-width:0">
+        <div class="row" style="justify-content:space-between">
+          <div class="email-from">${e.from}</div>
+          <div class="email-time">${e.time}</div>
+        </div>
+        <div class="email-subject">${e.subject}</div>
+        <div class="email-snippet">${e.snippet}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// EMAIL PANEL
+// ════════════════════════════════════════════════════════════
+function openEmail(id) {
+  currentEmail = EMAILS.find(e => e.id === id);
+  if (!currentEmail) return;
+  const e = currentEmail;
+  document.getElementById('email-panel-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px">
+      <div style="flex:1">
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <span class="pill ${e.cat==='urgent'?'pill-red':e.cat==='reply'?'pill-amber':'pill-blue'}" style="font-size:12px">${e.cat==='urgent'?'🚨 Appointment':e.cat==='reply'?'💬 Reply Needed':'🔔 Action'}</span>
+          ${e.cat==='urgent'?'<span class="pill pill-red">URGENT</span>':''}
+        </div>
+        <div style="font-size:18px;font-weight:700;color:var(--text);font-family:\'Lora\',serif;line-height:1.3;margin-bottom:6px">${e.subject}</div>
+        <div style="font-size:13px;color:var(--muted)">From <strong style="color:var(--text2)">${e.from}</strong> · ${e.time}</div>
+      </div>
+      <button onclick="closeEmail()" style="background:var(--bg2);border:none;border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-left:10px">×</button>
+    </div>
+
+    <div class="reading-bar">
+      <div class="reading-bar-text" id="panel-tts-status">Tap to have this email read aloud</div>
+      <button class="tts-btn" id="panel-tts-btn" onclick="toggleEmailTTS()">
+        🔊 Read Aloud
+      </button>
+    </div>
+
+    ${e.actionNote || e.reminders.length ? `
+    <div class="ai-note">
+      <div class="ai-note-header">✨ Assistant Note</div>
+      <div class="ai-note-text"><strong>Action:</strong> ${e.actionNote}</div>
+      ${e.reminders.length ? `<div style="margin-top:8px;font-size:12px;color:var(--muted);margin-bottom:4px">Suggested reminders:</div>${e.reminders.map(r=>`<div class="reminder-chip">🔔 ${r}</div>`).join('')}` : ''}
+    </div>` : ''}
+
+    <div class="email-body-text">${e.body.replace(/\n/g,'<br>')}</div>
+
+    <div class="reply-area" id="reply-area">
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-green" style="flex:1" onclick="draftReply()">✨ Draft Reply with AI</button>
+        <button class="btn btn-ghost" style="flex:1" onclick="showReplyBox('')">✏️ Write Reply</button>
+      </div>
+    </div>`;
+
+  document.getElementById('email-panel').classList.add('open');
+  document.getElementById('email-inner').scrollTop = 0;
+}
+function closeEmail() {
+  document.getElementById('email-panel').classList.remove('open');
+  stopTTS();
+  currentEmail = null;
+}
+function toggleEmailTTS() {
+  if (isSpeaking) { stopTTS(); return; }
+  const e = currentEmail;
+  speakText(`Email from ${e.from}. Subject: ${e.subject}. ${e.body}`);
+}
+
+// ── AI Reply Draft ──
+async function draftReply() {
+  document.getElementById('reply-area').innerHTML = `
+    <div class="approval-warn">✋ <strong>Nothing sends without your review.</strong> Drafting reply...</div>
+    <div style="text-align:center;padding:16px"><div class="spinner" style="margin:0 auto;border-top-color:var(--green);border-color:var(--border)"></div></div>`;
+
+  let draft = '';
+  const prompt = `Write a short, warm, natural reply to this email. 2-4 sentences max. Just the reply body text, no subject line or greeting. Email: From ${currentEmail.from}. Subject: ${currentEmail.subject}. Content: ${currentEmail.body}`;
+
+  if (aiMode === 'quality') {
+    const key = localStorage.getItem('ff_api_key');
+    if (!key) {
+      draft = 'Please add your Claude API key in Settings to use Quality Mode AI.';
+    } else {
+      try {
+        const res = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: {'Content-Type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01'},
+          body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:300,messages:[{role:'user',content:prompt}]})
+        });
+        const data = await res.json();
+        draft = data.content?.[0]?.text || 'Could not generate draft.';
+      } catch { draft = 'Network error. Check your connection.'; }
+    }
+  } else {
+    // Private mode: simple template-based draft
+    draft = generateLocalDraft(currentEmail);
+  }
+  showReplyBox(draft);
+}
+
+function generateLocalDraft(email) {
+  if (email.cat === 'reply' && email.from === 'Mom')
+    return "Hi Mom! Yes, I'll be there for Sunday dinner. Looking forward to it! 😊";
+  if (email.cat === 'urgent' && /dental|dentist/i.test(email.subject))
+    return "Thank you for the reminder! I'll be there at 9:00 AM tomorrow.";
+  if (email.cat === 'urgent' && /pharmacy|prescription/i.test(email.subject))
+    return "Thank you! I'll pick it up today.";
+  return "Thank you for reaching out. I'll take care of this soon.";
+}
+
+function showReplyBox(draft) {
+  document.getElementById('reply-area').innerHTML = `
+    <div class="approval-warn">✋ <strong>Review carefully — nothing sends until you approve it.</strong></div>
+    <textarea id="reply-text" rows="4" style="margin-bottom:10px">${draft}</textarea>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-green" style="flex:1" onclick="reviewAndSend()">Review & Send →</button>
+      <button class="btn btn-ghost" onclick="resetReplyArea()">Cancel</button>
+    </div>`;
+}
+function resetReplyArea() {
+  document.getElementById('reply-area').innerHTML = `
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-green" style="flex:1" onclick="draftReply()">✨ Draft Reply with AI</button>
+      <button class="btn btn-ghost" style="flex:1" onclick="showReplyBox('')">✏️ Write Reply</button>
+    </div>`;
+}
+function reviewAndSend() {
+  const text = document.getElementById('reply-text')?.value?.trim();
+  if (!text) { showToast('Please write a reply first'); return; }
+  pendingReply = {to: currentEmail.from, subject: currentEmail.subject, body: text};
+  document.getElementById('confirm-meta').innerHTML = `To: <strong>${pendingReply.to}</strong><br>Re: ${pendingReply.subject}`;
+  document.getElementById('confirm-body').textContent = pendingReply.body;
+  document.getElementById('confirm-modal').classList.add('open');
+}
+function closeConfirm() { document.getElementById('confirm-modal').classList.remove('open'); }
+function doSend() {
+  closeConfirm();
+  closeEmail();
+  showToast('✓ Reply sent!');
+  pendingReply = null;
+}
+
+// ════════════════════════════════════════════════════════════
+// CALENDAR
+// ════════════════════════════════════════════════════════════
+function renderCalendar() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const days = ['S','M','T','W','T','F','S'];
+  document.getElementById('cal-month-label').textContent = `${months[calMonth]} ${calYear}`;
+
+  const dayNames = document.getElementById('cal-day-names');
+  dayNames.innerHTML = days.map(d=>`<div class="cal-day-name">${d}</div>`).join('');
+
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysIn = new Date(calYear, calMonth+1, 0).getDate();
+  const cells = Array(firstDay).fill(null).concat([...Array(daysIn)].map((_,i)=>i+1));
+  const eventDays = [5,8,12,15,19,22,26];
+
+  const daysEl = document.getElementById('cal-days');
+  daysEl.innerHTML = cells.map(d => {
+    if (!d) return '<div></div>';
+    const isToday = d===today.getDate() && calMonth===today.getMonth() && calYear===today.getFullYear();
+    const hasEvent = eventDays.includes(d);
+    return `<div class="cal-day ${isToday?'today':''} ${hasEvent?'has-event':''}">${d}</div>`;
+  }).join('');
+
+  const upcoming = document.getElementById('cal-upcoming');
+  upcoming.innerHTML = EVENTS.map(e=>`
+    <div class="upcoming-slot">
+      <div class="time-col">${e.time==='All day'?'All day':e.time}</div>
+      <div class="slot-bar" style="background:${e.color}"></div>
+      <div class="slot-content">
+        <div class="slot-title">${e.title}</div>
+        <div class="slot-meta">${[e.day, e.dur, e.loc].filter(Boolean).join(' · ')}</div>
+      </div>
+    </div>`).join('');
+}
+function calNav(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0)  { calMonth = 11; calYear--; }
+  renderCalendar();
+}
+
+// ════════════════════════════════════════════════════════════
+// TASKS
+// ════════════════════════════════════════════════════════════
+function renderTasks() {
+  const el = document.getElementById('tasks-list');
+  el.innerHTML = tasks.map(t=>`
+    <div class="task-row" id="task-${t.id}">
+      <div class="task-check ${t.done?'done':''}" onclick="toggleTask(${t.id})">
+        ${t.done?`<svg viewBox="0 0 24 24"><polyline points="20,6 9,17 4,12"/></svg>`:''}
+      </div>
+      <div style="flex:1">
+        <div class="task-title ${t.done?'done':''}">${t.title}</div>
+        <div class="task-meta">${t.recur} · ${t.time}</div>
+      </div>
+      ${t.streak>0?`<div class="streak-badge">🔥 ${t.streak}</div>`:''}
+      ${t.recur!=='Once'?`<div style="background:var(--green-light);border-radius:8px;padding:5px;display:flex;align-items:center;margin-left:4px">
+        <svg style="width:14px;height:14px;stroke:var(--green);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><polyline points="17,1 21,5 17,9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7,23 3,19 7,15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+      </div>`:''}
+    </div>`).join('');
+  updateStats();
+}
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id===id ? {...t, done:!t.done, streak: !t.done?t.streak+1:t.streak} : t);
+  localStorage.setItem('ff_tasks', JSON.stringify(tasks));
+  renderTasks();
+}
+function toggleAddTask() {
+  const form = document.getElementById('add-task-form');
+  form.classList.toggle('open');
+  if (form.classList.contains('open')) document.getElementById('new-task-title').focus();
+}
+function addTask() {
+  const title = document.getElementById('new-task-title').value.trim();
+  if (!title) { showToast('Please enter a task name'); return; }
+  const recur = document.getElementById('new-task-recur').value;
+  const time  = document.getElementById('new-task-time').value.trim() || 'Anytime';
+  tasks.push({id: Date.now(), title, recur, time, done:false, streak:0});
+  localStorage.setItem('ff_tasks', JSON.stringify(tasks));
+  document.getElementById('new-task-title').value = '';
+  document.getElementById('new-task-time').value = '';
+  document.getElementById('new-task-recur').value = 'Once';
+  document.getElementById('add-task-form').classList.remove('open');
+  renderTasks();
+  showToast('✓ Task added!');
+}
+
+// ════════════════════════════════════════════════════════════
+// FEEDBACK
+// ════════════════════════════════════════════════════════════
+const TYPE_COLORS = {feature:'sel-feature',bug:'sel-bug',improve:'sel-improve',other:'sel-other'};
+const TYPE_LABELS = {feature:'💡 Feature Request',bug:'🐛 Bug Report',improve:'✨ Improvement',other:'💬 Other'};
+
+function selectType(type, el) {
+  fbType = type;
+  document.querySelectorAll('.type-card').forEach(c => c.className = 'type-card');
+  el.classList.add(TYPE_COLORS[type]);
+}
+function fbTab(tab) {
+  const isSubmit = tab === 'submit';
+  document.getElementById('fb-submit-view').style.display = isSubmit ? 'block' : 'none';
+  document.getElementById('fb-history-view').style.display = isSubmit ? 'none' : 'block';
+  document.getElementById('fb-tab-submit').style.cssText = `flex:1;padding:9px;font-size:13px;border-radius:10px;background:${isSubmit?'#fff':'transparent'};color:${isSubmit?'var(--text)':'var(--muted)'}`;
+  document.getElementById('fb-tab-history').style.cssText = `flex:1;padding:9px;font-size:13px;border-radius:10px;background:${!isSubmit?'#fff':'transparent'};color:${!isSubmit?'var(--text)':'var(--muted)'}`;
+  if (!isSubmit) renderFeedbackHistory();
+}
+function submitFeedback() {
+  const title = document.getElementById('fb-title').value.trim();
+  const body  = document.getElementById('fb-body').value.trim();
+  if (!title) { showToast('Please add a title'); return; }
+  if (!body)  { showToast('Please describe your feedback'); return; }
+
+  const entry = {id:'fb_'+Date.now(), type:fbType, title, body, date:new Date().toISOString(), sent:false};
+  fbHistory.unshift(entry);
+  localStorage.setItem('ff_feedback', JSON.stringify(fbHistory));
+
+  const typeLabel = TYPE_LABELS[fbType] || 'Feedback';
+  const emailSubject = encodeURIComponent(`[FocusFlow ${typeLabel}] ${title}`);
+  const emailBody = encodeURIComponent(`Type: ${typeLabel}\nDate: ${new Date().toLocaleDateString()}\n\n${body}\n\n──────────────\nSent from FocusFlow ADHD Assistant`);
+  const mailtoLink = `mailto:feedback@focusflow.app?subject=${emailSubject}&body=${emailBody}`;
+
+  if (confirm('Feedback saved! Would you also like to send it to the developer by email?\n\nThis opens your email app — nothing is sent automatically.')) {
+    window.open(mailtoLink);
+    fbHistory[0].sent = true;
+    localStorage.setItem('ff_feedback', JSON.stringify(fbHistory));
+  }
+
+  document.getElementById('fb-title').value = '';
+  document.getElementById('fb-body').value = '';
+  document.getElementById('fb-title-count').textContent = '0/80';
+  document.getElementById('fb-body-count').textContent = '0/1000';
+  document.querySelectorAll('.type-card').forEach(c => c.className = 'type-card');
+  document.querySelector('.type-card').classList.add('sel-feature');
+  fbType = 'feature';
+  showToast('🎉 Feedback saved! Thank you!');
+}
+function renderFeedbackHistory() {
+  const el = document.getElementById('fb-history-list');
+  if (!fbHistory.length) {
+    el.innerHTML = '<div style="text-align:center;padding:40px 20px"><div style="font-size:40px;margin-bottom:12px">📭</div><div style="font-size:16px;font-weight:800;color:var(--text);margin-bottom:6px">No feedback yet</div><div style="font-size:13px;color:var(--muted)">Your submitted ideas and bug reports will appear here.</div></div>';
+    return;
+  }
+  el.innerHTML = fbHistory.map((f,i) => `
+    <div class="history-card">
+      <div class="row" style="justify-content:space-between">
+        <span class="pill ${f.type==='bug'?'pill-red':f.type==='improve'?'pill-blue':f.type==='other'?'pill-amber':'pill-amber'}" style="font-size:11px">${TYPE_LABELS[f.type]||f.type}</span>
+        <span style="font-size:11px;color:var(--muted)">${new Date(f.date).toLocaleDateString()}</span>
+      </div>
+      <div class="history-title">${f.title}</div>
+      <div class="history-body">${f.body}</div>
+      <div class="history-footer">
+        <div style="font-size:11px;font-weight:700;color:${f.sent?'var(--green)':'var(--amber)'}">${f.sent?'✓ Sent to developer':'● Saved locally'}</div>
+        <div class="row" style="gap:4px">
+          ${!f.sent?`<button onclick="resendFb(${i})" style="background:none;border:none;font-size:12px;font-weight:700;color:var(--blue);cursor:pointer;padding:4px 8px">Email</button>`:''}
+          <button onclick="deleteFb(${i})" style="background:none;border:none;font-size:12px;font-weight:700;color:var(--red);cursor:pointer;padding:4px 8px">Delete</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function resendFb(i) {
+  const f = fbHistory[i];
+  const typeLabel = TYPE_LABELS[f.type] || 'Feedback';
+  const s = encodeURIComponent(`[FocusFlow ${typeLabel}] ${f.title}`);
+  const b = encodeURIComponent(`Type: ${typeLabel}\nDate: ${new Date(f.date).toLocaleDateString()}\n\n${f.body}`);
+  window.open(`mailto:feedback@focusflow.app?subject=${s}&body=${b}`);
+  fbHistory[i].sent = true;
+  localStorage.setItem('ff_feedback', JSON.stringify(fbHistory));
+  renderFeedbackHistory();
+}
+function deleteFb(i) {
+  if (!confirm('Delete this feedback entry?')) return;
+  fbHistory.splice(i, 1);
+  localStorage.setItem('ff_feedback', JSON.stringify(fbHistory));
+  renderFeedbackHistory();
+}
+
+// ════════════════════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════════════════════
+function setAIMode(mode) {
+  aiMode = mode;
+  localStorage.setItem('ai_mode', mode);
+  renderSettings();
+  showToast(mode==='private' ? '🔒 Private Mode active' : '✨ Quality Mode active');
+}
+function renderSettings() {
+  const isPrivate = aiMode === 'private';
+  document.getElementById('mode-private').className = 'mode-card' + (isPrivate?' active-green':'');
+  document.getElementById('mode-quality').className  = 'mode-card' + (!isPrivate?' active-blue':'');
+  document.getElementById('radio-private').className = 'mode-radio' + (isPrivate?' on-green':'');
+  document.getElementById('radio-private').innerHTML = isPrivate ? '<div class="mode-radio-dot"></div>' : '';
+  document.getElementById('radio-quality').className = 'mode-radio' + (!isPrivate?' on-blue':'');
+  document.getElementById('radio-quality').innerHTML  = !isPrivate ? '<div class="mode-radio-dot" style="background:var(--blue)"></div>' : '';
+  const apiSection = document.getElementById('api-key-section');
+  apiSection.className = 'api-key-input' + (!isPrivate?' open':'');
+  const existingKey = localStorage.getItem('ff_api_key');
+  if (existingKey) document.getElementById('api-key-input').value = existingKey;
+  document.getElementById('privacy-ai-note').textContent = isPrivate
+    ? '✅ Private Mode: AI runs 100% on-device, zero network for AI'
+    : '⚠️ Quality Mode: email text sent to Anthropic when you use AI features';
+
+  const togglesEl = document.getElementById('reminder-toggles');
+  togglesEl.innerHTML = Object.entries(reminderToggles).map(([label, on]) => `
+    <div class="setting-row">
+      <div><div class="setting-label">${label}</div></div>
+      <button class="toggle ${on?'on':''}" onclick="toggleReminder('${label}')"></button>
+    </div>`).join('');
+}
+function toggleReminder(label) {
+  reminderToggles[label] = !reminderToggles[label];
+  localStorage.setItem('ff_reminders', JSON.stringify(reminderToggles));
+  renderSettings();
+}
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { showToast('Please enter an API key'); return; }
+  localStorage.setItem('ff_api_key', key);
+  showToast('✓ API key saved');
+}
+function clearAllData() {
+  if (!confirm('This will delete all tasks, feedback, and settings. Are you sure?')) return;
+  localStorage.clear();
+  showToast('All data cleared');
+  setTimeout(() => location.reload(), 1200);
+}
+
+// ════════════════════════════════════════════════════════════
+// UTILITIES
+// ════════════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// Close email panel when tapping backdrop
+document.getElementById('email-panel').addEventListener('click', function(e) {
+  if (e.target === this) closeEmail();
+});
+document.getElementById('confirm-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeConfirm();
+});
+</script>
+</body>
+</html>
